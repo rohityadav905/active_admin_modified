@@ -1,0 +1,10 @@
+<%@students.each do |student|%>
+  <tr class="tr-fill">
+    <td class="td-fill"><%=student.first_name%></td>
+    <td class="td-fill"><%=student.last_name%></td>
+    <td class="td-fill"><%=student.type.try(:name)%></td>
+    <td class="td-fill"><%=student.parent.try(:name)%></td>
+    <td class="td-fill"><%=student.parent.try(:mobile)%></td>
+    <td class="td-fill"><%=student.outstanding_fee%></td>    
+  </tr>
+<%end%>

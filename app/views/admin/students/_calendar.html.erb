@@ -1,0 +1,32 @@
+<% 
+	@student = Student.find(params[:id])
+	@attendance = @student.attendances
+%>
+
+
+<%= month_calendar attribute: :attendance_date, events: @attendance do |date, attendances| %>
+  <%= date %>
+
+  <% attendances.each do |attendance| %>
+    <div id="<%=attendance.present.downcase if attendance.present.eql?("Present")%>">
+      <h2 class="attendance_title"><b><%= attendance.present %> (<%= get_level(attendance.level_id).try(:name)%>)</b></h2>
+      <%if attendance.present.eql?("Present")%>
+        <h6><%= link_to(attendance.id, admin_attendance_path(attendance)) %></h6>
+      <%end%>
+      <%if attendance.present.eql?("Late")%>
+        <h6><%= link_to(attendance.id, admin_attendance_path(attendance)) %></h6>
+      <%end%>
+    </div>
+    <script type="text/javascript">
+      $(document).ready(function(){
+        $("#<%=attendance.present.downcase%>").parent().addClass("<%=attendance.present.downcase%>")
+      });
+    </script>
+  <% end %>
+<% end %>
+
+<style type="text/css">
+  .attendance_title{
+    font-size: 12px;
+  }
+</style>

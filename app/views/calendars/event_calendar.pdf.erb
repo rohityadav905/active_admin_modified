@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+  <head>
+		<style type="text/css">
+		  .button-year-previous{
+		    display: none;
+		  }
+		  .button-year-next{
+		    display: none;
+		  }
+		  .visualyear{
+		    display: none;
+		  } 
+		  .calender-table{
+		    height: auto;
+		    width: 100%;
+		    overflow: hidden;
+		    margin:15px 0;
+		  }
+		  .calender-table .calender-table-left{
+		     border: 4px solid #910d3c;
+		     padding: 10px 20px;
+		     height: auto;
+		     margin-top: 6px;
+		  }
+		  .calender-table .calender-table-left h3{
+		    color:#910d3c;
+		  }
+		  .calender-table .calender-table-left ul{
+		    margin: 0;
+		    padding:0;
+		  }
+		  .calender-table .calender-table-left li {
+		    display: inline-block;
+		    width: 33%;
+		  }
+		  .calender-table .calender-table-left ul li{
+		    list-style: none;
+		    height: 30px;
+		    line-height: 30px;
+		    margin:7px 0;
+		  }
+		  .calender-table .calender-table-left ul li .color_code{
+		    height: 30px;
+		    width: 60px;
+		    border: 2px solid #333;
+		    float: left;
+		  }
+		  .calender-table .calender-table-left ul li .color_code_content{
+		    float: left;
+		    font-family: verdana;
+		    font-size: 18px;
+		    margin-left: 30px;
+		  }
+		  /*Right Section Start*/
+		  .calender-table .calender-table-right{
+		    border: 4px solid #910d3c;
+		    padding: 10px 20px;
+		    height: 235px;
+		    margin-top: 20px;
+		  }
+		  .calender-table .calender-table-right h3{
+		    color:#910d3c;
+		  }
+		  .bic_calendar{
+		    margin-bottom: 30px;
+		  }
+		  .calender-row{
+		  	margin-top: 12%;
+		  }
+		  /*Pdf*/
+		  .pdf-row{
+		  	width: 25%;
+		  	float: left;
+		  	height: 210px;
+		  }
+		  .page-break { 
+		  	display: block; 
+		  	clear: both; 
+		  	page-break-after: always; 
+		  }
+		  .pdf-border{
+		  	border-style: solid;
+		  	border-width: 1px;
+		  	border-color: #000;
+		  	height: 200px;
+		  	margin-left: 4px;
+		  }
+		  .month-title{
+		  	text-align: center; 
+		  	padding-top: 10px;
+		  	background-color: #85C1E9;
+		  	font-weight: bold;
+		  }
+		</style>
+		<%= wicked_pdf_javascript_include_tag "application" %>
+  </head>
+
+  <body>
+  	<h3><%= "#{APP_CONFIG['name']}" %> Yearly Calendar</h3>
+  	<div class="col-md-12">
+			<%@year_day.each do |mt|%>
+				<div class="col-md-3 pdf-row">
+				<div class="pdf-border">
+					<div class="monthDisplayed">
+			      <div class="month month-title">
+			      	<%= mt.first.to_date.strftime("%B-%Y")%>
+			      </div>
+			      <center>
+			      <table class="table">
+			        <thead>
+			          <tr class="days-month">
+			            <td >Sun</td>
+			            <td>Mon</td>
+			            <td>Tue</td>
+			            <td>Wed</td>
+			            <td>Thu</td>
+			            <td>Fri</td>
+			            <td>Sat</td>
+			          </tr>
+			        </thead>
+			        <tbody>
+			          <%mt.each_with_index do |dt,index|%>          
+			            <%date=dt.to_date%>
+			               <%= raw "<tr>" if (date.wday==0 || date.day ==1)%>
+			                <% if date.day==1 && date.wday!=0 %>
+			                  <%(0..(date.wday-1)).each do |nil_date|%>
+			                    <%=raw '<td class="invalid-day week-day-#{nil_date}"></td>'%>
+			                  <%end%>
+			                <%end %>
+			                  <td id="bic_calendar_<%="#{date.day}_#{date.month}_#{date.year}"%>" data-date="<%=date.strftime("%-m/%-d/%Y")%>" class="week-day-<%=date.wday%>">
+			                    <div style="text-align: center;"><a><%=date.day%></a></div>
+			                  </td>
+			              <%= raw "</tr>" if (date.wday==6)%>
+			          <%end%> 
+			        </tbody> 
+			      </table>
+			      </center>
+			  	</div>
+			  </div>	
+				</div>
+			<%end%>
+		</div>
+		<%@events.each do |event|%>
+			<%(event.start_date..(event.end_date || event.start_date)).each do |color_date|%>
+				<script type="text/javascript">
+					$("#bic_calendar_<%="#{color_date.day}_#{color_date.month}_#{color_date.year}"%>").css('background',"<%=event.key_event.color%>")
+					$("#bic_calendar_<%="#{color_date.day}_#{color_date.month}_#{color_date.year}"%>").css('color',"#ffffff")
+				</script>
+			<%end%>
+		<%end%>
+		<%holiday_list.each do |holiday|%>
+		<%(holiday["dateFirst"]..holiday["dateLast"]).each do |holiday_color|%>
+			<script type="text/javascript">
+				$("#bic_calendar_<%="#{holiday_color.to_date.day}_#{holiday_color.to_date.month}_#{holiday_color.to_date.year}"%>").css('background',"<%=holiday["color"]%>")
+				$("#bic_calendar_<%="#{holiday_color.to_date.day}_#{holiday_color.to_date.month}_#{holiday_color.to_date.year}"%>").css('color',"#ffffff")
+			</script>
+			<%end%>
+		<%end%>
+		<!-- <div class="calender-row"></div> -->
+		<div class="page-break"></div>
+		<div class="calender-table">
+		  <div class="calendari_lateral1">
+		    <!-- Start col-md-4 -->
+		    <div class="col-md-12">
+		      <div class="calender-table-left">
+		        <h3>Key :</h3>
+		        <ul>
+		          <% key_event_list.each do |key| %>
+		          <li class="calendar-li">
+		            <div class="color_code" style="background: <%= key.color %>"></div>
+		            <div class="color_code_content"><%= key.name %></div>
+		          </li>
+		          <%end%>
+		        </ul>
+		      </div>
+		    </div>
+		    <!-- Start col-md-8 -->
+		    <div class="col-md-12">
+		      <div class="calender-table-right">
+		        <h3>Bank and Public Holidays</h3>
+		        <table >
+		          <%holiday_list.each do |holiday|%>
+		          <tr>
+		            <td><%= holiday["title"] %></td>
+		            <td ><%= holiday["dateFirst"] %></td>
+		          </tr>
+		          <%end%>
+		        </table>
+		      </div>
+		    </div>
+		  </div>
+		</div>
+  </body>
+</html>

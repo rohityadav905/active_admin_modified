@@ -1,0 +1,11 @@
+<% 
+	# @classroom = Level.pluck(:name, :students_count)
+	@classroom = Level.all.map { |l| [l.name, l.students.count]}
+ %>
+
+
+<%= column_chart @classroom %>
+
+
+
+

@@ -1,0 +1,10 @@
+<% 
+
+	@teachers = Teacher.all.count
+	@levels = Level.all.count
+	@users = User.all.count
+
+ %>
+
+<%= column_chart [["Teachers", @teachers], ["Classrooms", @levels], ["Logins", @users]], colors: ["#EC7063", "#999"] %>
+

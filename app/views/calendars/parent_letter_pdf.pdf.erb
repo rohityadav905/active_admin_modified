@@ -1,0 +1,78 @@
+<% i = 0 %>
+<% j = 0 %>
+<% check = true %>
+<% description = false %>
+<% @letter.content = @letter.content.gsub("/ckeditor_assets/", "#{Rails.root}/public/ckeditor_assets/") %>
+<% @parent.students.each_with_index do |student|%>
+  <% i = i + 1 %>
+  <% j = j + 1 %>
+  <% if j == @parent.students.size %>
+    <% check = false %>
+  <% end %>
+  <% if description %>
+    <div class="<%= @letter.letter_per_page == 1 ? 'description-new' : 'description-inner' %>">
+      <% if student.parent.present? %>
+        <%= raw (MailMerge.merge(@letter.content , {:parent => student.parent, :student => student}, ['::parent.name::','::parent.address::','::parent.mobile::','::parent.email::','::parent.city::','::parent.postcode::', '::student.name::','::student.mobile::','::student.email::','::student.address::','::student.postcode::','::student.status::','::student.outstanding_fee::'])) %>
+      <% else %>
+        <%= raw (MailMerge.merge(@letter.content , {:parent => student, :student => student}, ['::parent.name::','::parent.address::','::parent.mobile::','::parent.email::','::parent.city::','::parent.postcode::', '::student.name::','::student.mobile::','::student.email::','::student.address::','::student.postcode::','::student.status::','::student.outstanding_fee::'])) %>
+      <% end %>
+    </div>
+    <% if @letter.letter_per_page > i %>
+      <div class="divider">
+        <%= wicked_pdf_image_tag 'border-image.png' %>
+      </div>
+    <% else %>  
+    <% end %>
+  <% else %>
+    <% description = true %>
+    <div class="description-box">
+      <div class="<%= @letter.letter_per_page == 1 ? 'description-new' : 'description-inner' %>">
+        <% if student.parent.present? %>
+          <%= raw (MailMerge.merge(@letter.content , {:parent => student.parent, :student => student}, ['::parent.name::','::parent.address::','::parent.mobile::','::parent.email::','::parent.city::','::parent.postcode::', '::student.name::','::student.mobile::','::student.email::','::student.address::','::student.postcode::','::student.status::','::student.outstanding_fee::'])) %>
+        <% else %>
+          <%= raw (MailMerge.merge(@letter.content , {:parent => student, :student => student}, ['::parent.name::','::parent.address::','::parent.mobile::','::parent.email::','::parent.city::','::parent.postcode::', '::student.name::','::student.mobile::','::student.email::','::student.address::','::student.postcode::','::student.status::','::student.outstanding_fee::'])) %>
+        <% end %>
+      </div>
+      <% if @letter.letter_per_page > i %>
+        <div class="divider">
+          <%= wicked_pdf_image_tag 'border-image.png' %>
+        </div>
+      <% else %>  
+      <% end %>
+  <% end %>
+  <% if @letter.letter_per_page == i && check %>
+    </div>
+    <% description = false %>
+    <% i = 0 %>
+    <% if @letter.letter_per_page > 1 %>
+      <div class="divider">
+        <%= wicked_pdf_image_tag 'border-image.png' %>
+      </div>
+    <% else %>  
+    <% end %>
+    <div style="page-break-before: always;"></div>
+  <% end %>
+<% end %>
+
+<style type="text/css">
+  .description-box {
+    /*border: 2px solid #777;*/
+    width: 768px;
+    margin: 0 auto;
+  }
+  .description-inner {
+    border: 1px solid #777;
+    padding: 30px;
+    margin: 20px 0;
+  }
+  .divider img {
+    width: 100%;
+    margin: 0 auto;
+    display: block;
+    min-width: 768px;
+  }
+  .description-new {
+    /*padding: 50px;*/
+    margin: 50px;
+  }
+</style>

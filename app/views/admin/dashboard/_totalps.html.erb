@@ -1,0 +1,10 @@
+<%
+
+	@parents = Parent.all.count
+	@students = Student.where(status: 'enrolled').count
+
+%>
+
+<%= column_chart [["Parents", @parents], ["Students", @students]], colors: ["#fdcc52", "#999"] %>
+
+

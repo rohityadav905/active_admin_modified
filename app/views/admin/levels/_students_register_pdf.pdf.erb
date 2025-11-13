@@ -1,0 +1,26 @@
+<h1>Attendance sheet for <%=Date::MONTHNAMES.values_at(m).first%> <%=y%></h1>
+<h4>Classroom: <%=level.name%> | Teacher: <% if level.teacher.present?%> <%=level.teacher.name %><% end %></h4>
+<%unless  (m.to_i.zero? && (y.to_i.zero? || y.present? )) %>
+  <table border="1" cellpadding="1" cellpadding="1" width="100%" style="border-collapse: collapse;">
+    <thead>
+      <tr style="background-color:#c3d9ff;">
+        <th style="border:1px solid #333;">Students</th>
+        <%User.total_dates(m, y).each do |dates|%>
+          <th style="border:1px solid #333; width: 20px;"><%=dates.first[0]%><br><%=dates.first[1].first%></th>
+        <%end%>
+      </tr>
+    </thead>
+    <tbody>
+      <tr >      
+        <%level.students.sort_by(&:first_name).flatten.each do |student|%>
+          <tr>
+            <th style="border:1px solid #333; padding: 5px; font-size: 12px;"> <%=student.display_name%> </th>
+            <%1.upto(Time.days_in_month(m, y)) do |day|%>
+              <td style="width: 20px; border:1px solid #000;"></td>
+            <%end%>
+          </tr>
+        <%end if level.present?%>
+      </tr>
+    </tbody>
+  </table>  
+<%end%>

@@ -1,0 +1,82 @@
+<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+<div class= "reward-text">
+  <h2>
+    Congratulations to the following people, who have all received rewards in the last 30 days. A special congratulations to <b> <%= Reward.highest_vote rescue nil%></b>, who is currently top of this month's leaderboard  
+  </h2>
+</div> <hr>
+
+<form action="/admin/student_reward">
+  <table class="reward-filter">
+    <tr>      
+      <td class="td-width">
+        <div class="reward_inner_box">
+          <div class="form-group">
+            <label>Classrooms</label>
+            <%= select_tag 'level_id', options_for_select( current_user.admin? ? Level.all.map{|l| [l.name, l.id]} : current_user.levels.map{|l| [l.name, l.id]} ,selected: params[:level_id] ), prompt: "All Classrooms", class: "selected-classroom"%>
+          </div> 
+        </div>
+      </td>
+      <td class="td-width" >
+        <div class="reward_inner_box">
+          <div class="form-group">
+          <label style ="display: block;">Ranking</label>
+            <%= select_tag 'vote', options_for_select(["Positive", "Negative"],selected: params[:vote]), class: "selected-classroom"%>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="reward_inner_box">
+          <div class="form-group">
+          <button class="reward-btn">Go</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</form>
+
+<table>
+  <thead>
+    <tr class="tr-fill">
+      <th class="th-fill">Rank</th>    
+      <th class="th-fill">Student Name</th>
+      <th class="th-fill">Ratings</th>
+      <th class="th-fill">Points</th> 
+    </tr>
+  </thead>
+  <tbody class="table-hover"> 
+    <% @rewards.each_with_index do |pair,index| %>
+      <% student = pair.first %>
+      <% count = pair.last %>
+      <tr class="tr-fill">
+        <td class="td-fill"><%=index+1%></td>
+        <td class="td-fill"><%= student.full_name%></td>
+        <td class="td-fill">
+          <%(1..rewards_point(count)).each do |st|%>
+            <i class="fa fa-star" aria-hidden="true" style="color: #FFDF00;"></i>
+          <%end%>
+        </td>
+        <td class="td-fill"><%= count%></td>
+      </tr>
+    <%end if @students.present?%>
+  </tbody>
+  
+</table>
+
+<script type="text/javascript">
+  var $signs = {};
+  $(document).on("change", ".selected-classroom",".selected-rank", function(){
+    if (this.id == "level_id") {
+      $signs[this.id] = this.value;
+    } else {      
+      $signs[this.id] = this.value;
+      $.ajax({
+        method: "GET",
+        url: "/admin/student_reward",
+        data: $signs
+      })
+    }   
+  })
+
+</script>

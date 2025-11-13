@@ -1,0 +1,207 @@
+<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<button type="button" class="btn-reward" data-toggle="modal" data-target="#studentAssign" id="get-reward-btn">Move</button>
+<div id="studentAssign" class="modal fade" role="dialog" >
+  <div class="modal-dialog modal">
+    <!-- Modal content-->
+    <div class="modal-content modal-wid">
+      <div class="modal-header">
+       <h4 class="modal-title">Move Students</h4>
+      </div>
+      <div class="modal-body">
+        <div>
+          <form action="/get_values">
+            <div class="rows"> 
+              <div class="colmd4">
+                <label class="label-text pad-btm"><%=@level.name%></label>
+                <input type="hidden" value='<%= @level.id %>' type='text' name="left_Class" />
+                <div class="subject-info-box-1">
+                  <%students = Student.eager_load(:levels).where("levels.name='#{@level.name}'")%>
+                  <select multiple="multiple" id="lstBox1" class="form-control width" name="level1_students[]
+                  " size="10">
+                    <!-- <option>
+                      &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;
+                    </option> -->
+                    <%students.each do |student|%> 
+                     <option value="<%=student.id%>"> <%=student.first_name%> <%=student.last_name%> &#160;&#160;</option>
+                     <%end%>  
+                  </select>
+                </div>
+              </div>
+              <div class="colmd4 text-center colmd-margin-top">
+                <input type="button" id="btnAllRight" value=">>" class="btn btn-default" /><br />
+                <input type="button" id="btnRight" value=">  " class="btn btn-default" /><br />
+                <input type="button" id="btnLeft" value="<  " class="btn btn-default" /><br />
+                <input type="button" id="btnAllLeft" value="<<" class="btn btn-default" />
+              </div>
+              <div class="colmd4">
+                <div class="left-side-class">
+                  <select name="right_class">
+                    <%Level.all.each do |level|%>
+                      <%if !(level.name == @level.name)%>
+                        <option value="<%=level.id%>"><%=level.name%></option>
+                      <%end%>
+                    <%end%>  
+                  </select>
+                </div><br>
+                <div class="subject-info-box-2">
+                  <input type="hidden" id="level2_id" name="level2_students[]" />  
+                  <select multiple="multiple" id="lstBox2" class="form-control width">
+                    <!-- <option>
+                      &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;
+                    </option> -->
+                  </select>
+                </div>
+              </div>
+            <div class="colmd12 text-center">
+              <div class="form-group">
+                <input type="submit" value="Save" class="save-btn">
+                <button type="button" class= "" value="cancel" id ="get-cancel-new">Cancel</button>
+              </div>
+            </div>
+            </div>
+          </form>
+          <div class="clearfix"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style type="text/css">
+
+  select {
+    size: 4;    
+  }
+  .colmd4.colmd-margin-top{
+    margin-top: 80px;
+  }
+  .modal-body {
+    max-height: 800px;
+  }
+  .modal-wid {
+    width: 45%;
+  }
+  #studentAssign span {
+    float: left;
+    margin-top: 0;
+  }
+  .rows {
+    display: inline-block;
+    width: 100%;
+  }
+  .colmd4 {
+      width: 33.33%;
+      float: left;
+  }
+  .text-center {
+    text-align: center;
+  }
+  .colmd12 {
+    width: 100%;
+    float: left;
+    margin: 40px 0;
+  }
+  .subject-info-box-1,
+  .subject-info-box-2 {
+    float: left;
+    width: 0% !important;
+  }
+ .subject-info-box-1 select,
+  .subject-info-box-2 select {
+    height: 200px;
+    padding: 10px;
+    min-width: 188px;
+  }
+  .subject-info-box-1 select option,
+  .subject-info-box-2 select option {
+    padding: 4px 10px 4px 10px;
+  }
+ .select2-container {
+    width: 100% !important;
+  } 
+  .colmd4 input[type="button"] {
+    margin-bottom: 5px;
+  }
+  .width{
+    min-width: 180px;
+  }
+  .pad-btm{
+    padding-bottom: 22px !important;
+  }
+
+</style>
+
+<script type="text/javascript">
+  
+  //destroy select2 in both select box
+  window.onload = function() {
+    $("#lstBox1").select2("destroy");
+    $("#lstBox2").select2("destroy");
+  };
+
+  //for modal pop-up
+  $('#studentAssign').hide();
+  $("#get-reward-btn").click(function(){
+    $('#studentAssign').show();
+  });
+    $("#get-cancel-new").click(function(){
+      $("#studentAssign").hide();
+  });
+
+  //for move functionality
+  $(".save-btn").click(function() {
+    var values = $("#lstBox2 > option").map(function() { 
+      return $(this).val(); 
+    }).get();
+    $("#level2_id").val(values);
+  });
+
+  (function () {
+    $('#btnRight').click(function (e) {
+      var selectedOpts = $('#lstBox1 option:selected');
+      if (selectedOpts.length == 0) {
+        alert("Nothing to move.");
+        e.preventDefault();
+      }
+    $('#lstBox2').append($(selectedOpts).clone());
+    $(selectedOpts).remove();
+    e.preventDefault();
+    });
+
+    $('#btnAllRight').click(function (e) {
+      var selectedOpts = $('#lstBox1 option');
+      if (selectedOpts.length == 0) {
+        alert("Nothing to move.");
+        e.preventDefault();
+    }
+    $('#lstBox2').append($(selectedOpts).clone());
+    $(selectedOpts).remove();
+    e.preventDefault();
+  });
+
+
+    $('#btnLeft').click(function (e) {
+      var selectedOpts = $('#lstBox2 option:selected');
+      if (selectedOpts.length == 0) {
+        alert("Nothing to move.");
+        e.preventDefault();
+      }
+    $('#lstBox1').append($(selectedOpts).clone());
+      $(selectedOpts).remove();
+      e.preventDefault();
+    });
+
+
+    $('#btnAllLeft').click(function (e) {
+      var selectedOpts = $('#lstBox2 option');
+      if (selectedOpts.length == 0) {
+        alert("Nothing to move.");
+        e.preventDefault();
+      }
+    $('#lstBox1').append($(selectedOpts).clone());
+      $(selectedOpts).remove();
+      e.preventDefault();
+    });
+  }(jQuery));
+
+</script>

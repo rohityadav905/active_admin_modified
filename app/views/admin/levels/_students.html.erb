@@ -1,0 +1,91 @@
+<% event_holidays = [] %>
+<% event_holidays = get_event_holidays%>
+<% today_day = Time.now %>
+<% date = Date.civil(today_day.year,today_day.month,today_day.day) %>
+<%if @level.classroom_type == 'weekends'%>
+  <%if @level.days.include?(Date::DAYNAMES[today_day.wday])%>
+    <% if (event_holidays.include?today_day.to_s)||(Holidays.on(date, :gb).present?) %>
+      <h2 align="center">Attendance for this classroom can not be taken on the holidays</h2> 
+    <% else %>
+      <% level = Level.find_by_id(params[:id])
+      @students = level.students.sort_by(&:first_name)
+      %>
+      <%= form_for(:attendances, url: '/admin/attendances') do |f| %>
+      <h1 align="center">Attendances for <%= Date.today %></h1>
+        <table class="table-fill">
+          <thead>
+          <tr class="tr-fill">
+            <th class="th-fill">Name</th><th class="th-fill">Present</th><th class="th-fill">Absent</th><th class="th-fill">Absent Reason</th><th class="th-fill">Late</th><th class="th-fill">Reason</th>
+            <!-- <th>Late</th> -->
+            </tr>
+          </thead>
+          <tbody class="table-hover">      
+            <% @students.each do |student| %>
+              <% @check = student.attendances.where(attendance_date: Date.today, level_id: level.id).present? %>
+              <% if @check == false %>
+                <tr class="tr-fill">
+                  <td class="td-fill"><%= student.first_name %> <%= student.last_name %></td>
+                  <td class="td-fill"><%= radio_button_tag("attendances[#{student.id}][present]", "Present") %></td>
+                  <td class="td-fill td-absent "><%= radio_button_tag("attendances[#{student.id}][present]", "Absent") %>
+                  <td class="td-fill"><%= text_area_tag "attendances[#{student.id}][absent_reason]", nil, id: "#{student.id}_absent_reason", placeholder: "Please give Absent Reason",  disabled: true, class: "absent"%></td>
+                  </td>
+
+                  <td class="td-fill td-late "><%= radio_button_tag("attendances[#{student.id}][present]", "Late") %>
+                  <td class="td-fill "><%= text_area_tag "attendances[#{student.id}][reason]", nil, id: "#{student.id}_reason", placeholder: "Please give Reason",  disabled: true, class: "late"%></td>
+                  </td>
+                </tr>     
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
+        <input type="hidden" name="level_id" value="<%=level.id%>">
+        <%= f.submit %>
+      <% end %>
+    <% end %>
+  <%else%>
+    <h2 align="center">Attendance for this classroom can only be taken on the following days <%= @level.days.drop(1) %></h2> 
+  <%end%>
+<%else%>
+  <%if !@level.days.include?(Date::DAYNAMES[today_day.wday])%>
+    <h2 align="center">Attendance for this classroom can only be taken on the following days <%= @level.days.drop(1) %></h2> 
+  <%else%>
+    <% if (event_holidays.include?today_day.to_s)||(Holidays.on(date, :gb).present?) %>
+      <h2 align="center">Attendance for this classroom can not be taken on the holidays</h2> 
+    <% else %>
+      <% level = Level.find_by_id(params[:id])
+      @students = level.students.sort_by(&:first_name)
+      %>
+      <%= form_for(:attendances, url: '/admin/attendances') do |f| %>
+      <h1 align="center">Attendances for <%= Date.today %></h1>
+        <table class="table-fill">
+          <thead>
+          <tr class="tr-fill">
+            <th class="th-fill">Name</th><th class="th-fill">Present</th><th class="th-fill">Absent</th><th class="th-fill">Absent Reason</th><th class="th-fill">Late</th><th class="th-fill">Reason</th>
+            <!-- <th>Late</th> -->
+            </tr>
+          </thead>
+          <tbody class="table-hover">      
+            <% @students.each do |student| %>
+              <% @check = student.attendances.where(attendance_date: Date.today, level_id: level.id).present? %>
+              <% if @check == false %>
+                <tr class="tr-fill">
+                  <td class="td-fill"><%= student.first_name %> <%= student.last_name %></td>
+                  <td class="td-fill"><%= radio_button_tag("attendances[#{student.id}][present]", "Present") %></td>
+                  <td class="td-fill td-absent "><%= radio_button_tag("attendances[#{student.id}][present]", "Absent") %>
+                  <td class="td-fill"><%= text_area_tag "attendances[#{student.id}][absent_reason]", nil, id: "#{student.id}_absent_reason", placeholder: "Please give Absent Reason",  disabled: true, class: "absent"%></td>
+                  </td>
+
+                  <td class="td-fill td-late "><%= radio_button_tag("attendances[#{student.id}][present]", "Late") %>
+                  <td class="td-fill "><%= text_area_tag "attendances[#{student.id}][reason]", nil, id: "#{student.id}_reason", placeholder: "Please give Reason",  disabled: true, class: "late"%></td>
+                  </td>
+                </tr>     
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
+        <input type="hidden" name="level_id" value="<%=level.id%>">
+        <%= f.submit %>
+      <% end %>
+    <% end %>
+  <%end%>
+<%end%>

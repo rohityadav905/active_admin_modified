@@ -1,0 +1,15 @@
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  amount: 1
+  payment_type: MyString
+  payment_for: MyString
+  due_date: 2016-10-31
+  paid_on: 2016-10-31
+
+two:
+  amount: 1
+  payment_type: MyString
+  payment_for: MyString
+  due_date: 2016-10-31
+  paid_on: 2016-10-31

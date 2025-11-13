@@ -1,0 +1,64 @@
+<%@student_list = if current_user.role.eql?("Supervisor")
+    current_user.type_students
+  else
+    Student.all
+  end
+  @student_levels = []
+%>
+<div class="report_section">
+  <div class="report_inner_box">
+    <div class="form-group">
+      <select id="select_student">
+        <option value="">Please Select Student</option>
+        <%@student_list.each do |student|%>
+          <option value="<%=student.id%>"> <%=[student.first_name, student.last_name].join(" ")%></option>
+        <%end%>
+      </select>
+    </div>   
+  </div>
+  <div class="report_inner_box">
+    <div class="form-group">
+      <select id="select_classroom">
+        <%= render 'admin/reports/level_attendances/student_levels', student_levels: Level.all%>
+      </select>
+    </div>
+  </div>
+  <div class="report_inner_box">
+    <div class="form-group">
+    <% months = []%>
+    <%(1..12).each {|m| months << [Date::MONTHNAMES[m], m]}%>
+    <%= select("date", "month", options_for_select(months, 0), { include_blank: false, prompt: 'Select month' })%>
+    </div> 
+  </div>
+  <div class="report_inner_box">
+    <div class="form-group">
+    <%= select('date','year', options_for_select(Date.today.year - 2 .. 1.years.from_now.year, 0), { include_blank: false, prompt: 'Select year' }) %>
+    </div> 
+  </div>
+  <div class="report_inner_box"></div>
+</div>
+<table style="border:1px solid black" id="all_classroom_reports">
+  <%= render 'admin/reports/level_attendances/all_level', levels: Level.all, m: '', y: ''%>
+</table>
+<script type="text/javascript">
+  var classromm_id;
+  var student_id;
+  var month;
+  var year;
+  $(document).on("change", "#select_classroom, #select_student, #date_month, #date_year", function(){
+  
+    if (this.id==="select_student"){
+      $("#s2id_select_classroom #select2-chosen-2").text("All Classroom");
+    }
+    classromm_id = $("#select_classroom").val();
+    student_id   = $("#select_student").val();
+    month        = $("#date_month").val();
+    year         = $("#date_year").val();
+
+    $.ajax({
+     url: '/get_level_reports',
+     type: 'GET',
+     data: {classromm_id: classromm_id, student_id, month: month, year: year}
+    }); 
+  })  
+</script>

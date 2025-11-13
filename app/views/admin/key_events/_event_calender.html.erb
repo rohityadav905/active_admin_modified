@@ -1,0 +1,79 @@
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js" integrity="sha384-Tc5IQib027qvyjSMfHjOMaLkfuWVxZxUPnCJA7l2mCWNIpG9mGCD8wGNIcPD7Txa" crossorigin="anonymous"></script>
+
+
+<div id="row">
+  <div class="col-md-12" >
+    <script>
+      $(document).ready(function() {
+
+        var startMonth= "<%=APP_CONFIG["yearstartday"].new_start_year.split("-")[1].to_i %>";
+        var endYear= "<%=APP_CONFIG["yearendday"].new_end_year.split("-")[2].to_i %>";
+        var startYear= "<%=APP_CONFIG["yearstartday"].new_start_year.split("-")[2].to_i %>";
+
+        var monthNames = [ "January", "February", "March", "April", "May", "June", "July", "August","September","October", "November", "December"];
+        // var dayNames = ["Sun","Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        var dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        // var events = [{ dateFirst: "", dateLast: "", title: '', color: '', content: '', class: '' }];
+        // event array
+        var events = <%= raw holiday_list.to_json %>
+        $('#calendari_lateral1').bic_calendar({
+          //list of events in array
+          events: events,
+          //enable select
+          enableSelect: true,
+          //enable multi-select
+          multiSelect: false,
+          //set day names
+          dayNames: dayNames,
+          startMonth: startMonth,
+          endYear: endYear,
+          startYear: startYear,
+          //set month names
+          monthNames: monthNames,
+          //show dayNames
+          showDays: true,
+          //set ajax call
+          reqAjax: {
+            type: 'get',
+            url: '/event_calender'
+          }
+        });
+      });
+    </script>
+    <div id="calendari_lateral1"></div>
+  </div>
+</div>
+<div class="calender-table">
+  <div class="calendari_lateral1">
+    <!-- Start col-md-4 -->
+    <div class="col-md-12">
+      <div class="calender-table-left">
+        <h3>Key :</h3>
+        <ul>
+          <% key_event_list.each do |key| %>
+          <li class="calendar-li">
+            <div class="color_code" style="background: <%= key.color %>"></div>
+            <div class="color_code_content"><%= key.name %></div>
+          </li>
+          <%end%>
+        </ul>
+      </div>
+    </div>
+    <!-- Start col-md-8 -->
+    <div class="col-md-12">
+      <div class="calender-table-right">
+      <h3>Bank and Public Holidays</h3>
+        <table >                         
+          <%holiday_list.each do |holiday|%>
+          <tr>
+            <td><%= holiday["title"] %></td>
+            <td ><%= holiday["dateFirst"] %></td> 
+          </tr>  
+          <%end%>
+        </table>
+      </div>
+      <%= link_to 'Export to Pdf',event_calender_pdf_path(:format => "pdf") %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+<h5><%=level.name%>-<%=Date::MONTHNAMES.values_at(m).first%>-<%=y%></h5>
+<%unless  (m.to_i.zero? && (y.to_i.zero? || y.present? )) %>
+<%end%>
+<h4>
+  <center><%=link_to "Save",level_pdf_path(:level=> level, m: m, y: y,format: "pdf"), class: "btn pdf-primary"%></center>
+</h4>
+
+<style type="text/css">
+.pdf-primary {
+    background-color: #087dcc;
+    border: 1px solid #fff;
+    border-radius: 5px;
+    color: #fff !important;
+    font-size: 18px;
+    padding: 5px 20px;
+    text-decoration: none !important;
+}
+
+.btn.pdf-primary {
+    font-weight: lighter !important;
+}
+</style>

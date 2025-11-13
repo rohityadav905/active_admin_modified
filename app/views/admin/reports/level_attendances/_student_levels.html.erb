@@ -1,0 +1,4 @@
+<option value="">All Classroom</option>
+<%@student_levels.flatten.each do |level|%>
+  <option value="<%=level.id%>" <%='selected' if params[:classromm_id].to_i.eql?(level.id)%>> <%=level.name%></option>
+<%end%>

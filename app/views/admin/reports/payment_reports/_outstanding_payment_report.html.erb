@@ -1,0 +1,72 @@
+<form action="/admin/student_outstanding_payment_reports">
+  <table class="payment-filter">
+    <tr>      
+      <td class="td-width">
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label>Classrooms</label>
+            <%= select_tag 'level_id', options_for_select(Level.all.map{|l| [l.name, l.id]}), prompt: "All Classrooms", class: "selected-classroom"%>
+          </div> 
+        </div>
+      </td>
+      <td class="td-width">
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label>Min fee</label>
+            <%= number_field_tag 'min', params[:min]%>
+          </div> 
+        </div>
+      </td>
+      <td class="td-width">
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label>Max fee</label>
+            <%= number_field_tag 'max', params[:max]%>
+          </div> 
+        </div>
+      </td>
+      <td>
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+          <button class="go-btn">Go</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</form>
+
+<div class="out-pdf_link">
+  <%= render "payment_reports/outstanding_payement_report_pdf"%>
+</div>
+
+<%if @students.present?%>
+  <div class="pagination-clear">
+    <%= paginate @students %>
+  </div>
+<%end%>
+
+<table>
+  <thead>
+  <tr class="tr-fill">
+    <th class="th-fill">First Name</th>    
+    <th class="th-fill">Last Name</th>
+    <th class="th-fill">Student Type</th>
+    <th class="th-fill">Parent Name</th>    
+    <th class="th-fill">Parent Mobile</th>    
+    <th class="th-fill">Outstanding Fee</th>    
+  </thead>
+ 
+  <tbody class="table-hover student_payment_list outstanding_report">
+    <%=render 'payment_reports/outstanding_payment_report'%>
+  </tbody>
+</table>
+<%if @students.present?%>
+  <%= paginate @students %>
+<%end%>
+<script type="text/javascript">
+  $(document).ready(function() {
+    $("#select2-chosen-1").text("<%=@level.try(:name)%>");
+    $("#level_id").val(<%=params[:level_id]%>);
+  })
+</script>

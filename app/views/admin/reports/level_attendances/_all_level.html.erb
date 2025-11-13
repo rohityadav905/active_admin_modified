@@ -1,0 +1,9 @@
+<% @level = Level.find(params[:classromm_id]) if params[:classromm_id].present? %>
+<% if @level.try(:classroom_type) == 'weekdays' %>
+  <%= render 'admin/reports/level_attendances/weekdayclassroom_student_attendance', levels: @levels, m: m ,y: y %>
+<% else %>
+    <%= render 'admin/reports/level_attendances/weekendclassroom_student_attendance', levels: @levels, m:m ,y: y %>
+<%end%>
+<script type="text/javascript">  
+  tooltips();
+</script>

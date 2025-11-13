@@ -1,0 +1,3 @@
+$("#student_list").html("<%=j render('payment_reports/student_list')%>");
+$(".student_payment_list").html("<%=j render('payment_reports/student_payment_list')%>");
+$(".pdf_link").html("<%=j  render('payment_reports/classroom_payment_report_pdf',:locals=> { :level_id => params[:level_id], :student_id => params[:student_id] })%>");

@@ -1,0 +1,64 @@
+<% if y.present? && students.present? %>
+  <% initialized_local_variables %>
+  <!-- Get event array related to holiday -->
+  <% @event_holidays = get_event_holidays %>
+  <% level = @level %>
+  <% initialized_yearly_variables %>
+  <thead>
+    <tr>
+      <th></th>
+      <% (1..5).each do |i| %>
+        <th>S</th>
+        <th>M</th>
+        <th>T</th>
+        <th>W</th>
+        <th>T</th>
+        <th>F</th>
+        <th>S</th>
+      <% end %>
+      <th>S</th>
+      <th>M</th>
+      <th>A%</th>
+      <th>P%</th>
+    </tr>
+  </thead>
+  <tbody class="table-border-col">
+    <% string_year = find_string_start_date(y) %>
+    <% start_date = Date.parse(string_year).strftime("%d-%m-%Y").to_date %>
+    <% string_year = find_string_end_date(y) %>
+    <% end_date = Date.parse(string_year).strftime("%d-%m-%Y").to_date + 1. year %>
+    <% months = (start_date..end_date).map{ |m| m.strftime('%Y%m') }.uniq.map{ |m| Date::ABBR_MONTHNAMES[ Date.strptime(m, '%Y%m').mon ] } %>
+    <% after_dec = 0 %>
+    <% months.each do |month| %>
+      <tr>
+<!-- Find and show month year -->
+        <% after_dec = 1 if month == "Dec" %>
+        <th><%= month %>-<%= get_month_year(after_dec, month,start_date,end_date)%></th>
+        <% m = Date::ABBR_MONTHNAMES.index(month) %>
+        <% start_day = find_start_day(month,start_date,end_date,after_dec,m) %>
+        <% (1..start_day).each do |i| %>
+          <td class="weekday"></td>
+        <% end %>
+        <% if after_dec == 1 %>
+          <%= render 'admin/reports/student_yearly_attendances/weekendclassroom_end_year_attendance', students: students, y: y,m: m, start_date: start_date, end_date: end_date,level: level, month: month, after_dec: after_dec  %>
+        <% else %>
+          <%= render 'admin/reports/student_yearly_attendances/weekendclassroom_start_year_attendance', students: students, y: y,m: m, start_date: start_date, end_date: end_date, level: level, month: month, after_dec: after_dec  %>
+        <% end %>
+        <% hash = calculate_day_difference(find_start_month_day(after_dec,month,m,start_date,end_date),find_days_difference(after_dec,month,m,start_date,end_date)) %>
+        <% hash[find_start_month_day(after_dec,month,m,start_date,end_date)].each do |i| %>
+          <td class="weekday"></td>
+        <% end %>
+<!-- Calculate Monthly attendance and puntuality -->
+        <td><%= get_monthly_in_weekday_percentage(@days,@weekdays,@present_day,@holiday_count) %></td>
+        <td><%= get_monthly_in_weekday_punctuality_percentage(@holiday_count,@late_day,@absent_day,@days,@weekdays) %></td>
+<!-- Calculate Yearly attendance and puntuality -->
+        <% yearly_percentage = get_yearly_weekdaysclassroom_percentage(@yearly_total_days,@yearly_total_weekdays,@yearly_total_present_day,@yearly_total_holidays) %>
+        <% yearly_punctuality_percentage = get_yearly_weekdaysclassroom_punctuality_percentage(@yearly_total_days,@yearly_total_weekdays,@yearly_total_holidays,@yearly_late_day,@yearly_absent_day)%>
+      </tr>
+<!-- Reinitialized variable -->
+      <% reinitialized_yearly_variables %>
+    <% end if params[:classromm_id].present? %>
+  </tbody>
+<% end %>
+<tr><td class="weekend_year_average" style="display: none;"><%= number_with_precision(yearly_percentage, :precision => 2) %></td></tr>
+<tr><td class="weekend_punctuality_average" style="display: none"> <%= number_with_precision(yearly_punctuality_percentage, :precision => 2) %></td></tr>

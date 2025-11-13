@@ -1,0 +1,37 @@
+
+
+<%= form_for(@student, url: 'admin_student_attendance_path') do |f| %>
+<h1>Attendances for <%= Date.today %></h1>
+  <table class="pure-table">
+    <thead>
+    <tr>
+      <th>Name</th><th>Present</th><th>Absent</th>
+      <!-- <th>Late</th> -->
+      </tr>
+    </thead>
+        <tbody>
+      <tr "<%= cycle('pure-table-odd') -%>">
+    <% #@students.each do |student| %>
+
+        <% @check = @student.attendances.where(attendance_date: Date.today).present? %>
+          <% if @check == false %>
+      <%= f.fields_for :attendances do |att| %>
+      <%= @student.first_name %>
+  <%= att.radio_button :present, true  %>
+  <%= att.radio_button :present, false  %>
+  <%= att.check_box :late, {}, nil %>
+<% end %>
+<!--             <td><%= student.first_name %> <%= student.last_name %></td>
+            <td><%= f.radio_button("#{student.id}", true) %></td>
+            <td><%= f.radio_button("#{student.id}", false) %></td> -->
+
+            <!-- <td><%= f.check_box( student.id, {}, nil) %></td>  -->
+          
+        <% #end %>
+      </tr>
+      </tbody>
+    <% end %>
+  </table>
+
+  <%= f.submit %>
+<% end %>

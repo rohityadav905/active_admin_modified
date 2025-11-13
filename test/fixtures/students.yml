@@ -1,0 +1,25 @@
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  first_name: MyString
+  last_name: MyString
+  dob: 2016-10-14
+  gender: MyString
+  address: MyString
+  postcode: MyString
+  active: false
+  status: MyString
+  start_date: 2016-10-14
+  end_date: 2016-10-14
+
+two:
+  first_name: MyString
+  last_name: MyString
+  dob: 2016-10-14
+  gender: MyString
+  address: MyString
+  postcode: MyString
+  active: false
+  status: MyString
+  start_date: 2016-10-14
+  end_date: 2016-10-14

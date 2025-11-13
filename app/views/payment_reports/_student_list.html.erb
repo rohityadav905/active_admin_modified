@@ -1,0 +1,4 @@
+<option value="all">All Students</option>
+<%[@students].flatten.flatten.each do |student|%>
+  <option value="<%=student.id%>" <%='selected' if params[:classromm_id].to_i.eql?(student.id)%>> <%=student.full_name%></option>
+<%end%>

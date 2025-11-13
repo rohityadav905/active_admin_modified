@@ -1,0 +1,15 @@
+<% 
+	@student = Student.find(params[:id])
+	@attendance = @student.attendances.where(present: true)
+  @attendance2 = @student.attendances.where(present: false)
+  @pre = @attendance.group_by_month(:attendance_date, format: "%b %Y").count
+  @ab = @attendance2.group_by_month(:attendance_date, format: "%b %Y").count
+%>
+
+
+<%= column_chart [
+  {name: "Present", data: @pre},
+  {name: "Absent", data: @ab}
+] %>
+
+

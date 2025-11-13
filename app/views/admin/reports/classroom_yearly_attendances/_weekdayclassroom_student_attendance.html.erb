@@ -1,0 +1,12 @@
+<% yearly_percentage = 0 %>
+<% yearly_punctuality_percentage = 0 %>
+<% unless y == 0 %>
+  <% start_date = APP_CONFIG['yearstartday'].new_start_year.to_date %>
+  <% end_date = APP_CONFIG['yearendday'].new_end_year.to_date %>
+  <% if start_date.year == end_date.year %>
+    <%= render 'admin/reports/classroom_yearly_attendances/weekdayclassroom_same_year_attendance', student_levels: Level.all, y: y, level: @new_level ,yearly_percentage: yearly_percentage, yearly_punctuality_percentage: yearly_punctuality_percentage %>
+  <% else %>
+    <%= render 'admin/reports/classroom_yearly_attendances/weekdayclassroom_different_year_attendance', student_levels: Level.all, y: y, level: @new_level ,yearly_percentage: yearly_percentage, yearly_punctuality_percentage: yearly_punctuality_percentage %>
+  <% end %>    
+<% end %>
+

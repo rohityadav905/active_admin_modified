@@ -1,0 +1,65 @@
+<% @overall_percentage = [] %>
+<%unless  (m.to_i.zero? && (y.to_i.zero? || y.present? )) %>
+  <thead>
+    <tr>
+      <th>Students</th>
+      <%User.total_dates(m, y).each do |dates|%>
+        <th><%=dates.first[0]%><br><%=dates.first[1].first%></th>
+      <%end%>
+      <th>%</th>
+    </tr>
+  </thead>
+  <tbody class="table-border-col">
+    <tr >
+      <%students.flatten.each do |student|%>
+        <tr>
+          <th> <%="#{student.display_name}"%> </th>
+          <%1.upto(Time.days_in_month(m, y)) do |day|%>
+            <% attendance = get_attendance(student, day, m , y)%>
+            <% if attendance.try(:present).try(:downcase).eql?('late')%>
+              <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=student.id%>">
+              <div class="tooltip_templates">
+                <span id="tooltip_content_<%=day%>_<%=student.id%>">
+                  <%=attendance.try(:reason)%>
+                </span>
+              </div>
+            <%elsif attendance.try(:present).try(:downcase).eql?('absent')%>
+              <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=student.id%>">
+              <div class="tooltip_templates">
+                <span id="tooltip_content_<%=day%>_<%=student.id%>">
+                  <%=attendance.try(:absent_reason)%>
+                </span>
+              </div>
+            <%else%>
+              <td class="r-<%=attendance.try(:present).try(:downcase)%>">
+            <%end%>  
+              <%= attendance.try(:present).try(:first)%>
+            </td>
+          <%end%>
+
+          <%if Time.zone.now.month.eql?(m) && Time.zone.now.year.eql?(y) %>
+            <td>
+              <% current_month_per = get_total_percentage_current(student, m, y)%>
+              <%@overall_percentage << current_month_per%>
+              <%= current_month_per%>   
+            </td>
+          <%else%> 
+            <td>
+              <% monthly_percentage = get_total_percentage_given(student, m, y)%>
+              <% @overall_percentage << monthly_percentage%>
+              <%= monthly_percentage%>
+            </td>
+          <%end%> 
+        </tr>
+      <%end if params[:classromm_id].present?%>
+    </tr>
+
+    <tr>
+      <th>Overall Percentage</th>
+      <td><%= ((@overall_percentage.reject(&:blank?).inject(&:+)) / (params[:student_id].eql?("all") ? @level.students.count : 1)).round(1) rescue 0%></td>
+    </tr>
+  </tbody>
+<%end%>
+<script type="text/javascript">  
+  tooltips();
+</script>

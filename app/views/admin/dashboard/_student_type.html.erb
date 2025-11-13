@@ -1,0 +1,7 @@
+
+<% 
+	 @types = Type.pluck(:name, :students_count) 
+%>
+
+<%= pie_chart @types %>
+

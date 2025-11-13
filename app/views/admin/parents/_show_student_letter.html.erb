@@ -1,0 +1,161 @@
+<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<button type="button" class="btn-reward" data-toggle="modal" data-target="#modal_letter" id="show_more">Show Letters</button>
+<div id="modal_letter" class="modal fade" role="dialog" >
+  <div class="modal-dialog modal">
+    <div class="modal-content modal-wid">
+      <div class="modal-header">
+        <button type="button" class= "close" id ="cancel-new"><i class="fa fa-times" aria-hidden="true"></i></button>
+       <h4 class="modal-title">Select Letter</h4>
+      </div>
+      <div class="modal-body">
+        <table>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+          </tr>
+          <% Letter.all.each do |letter| %>
+            <tr>
+              <td><%= letter.name %></td>
+              <td><%= letter.description %></td>
+              <th><%= link_to "Print", student_letter_pdf_path(letter:letter,format: "pdf") %></th>
+            </tr>
+          <% end %>
+        </table>
+        <div class="clearfix"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<style type="text/css">
+  select {
+    size: 4;    
+  }
+  .colmd4.colmd-margin-top {
+    margin-top: 80px;
+  }
+  .modal-body {
+    max-height: 800px;
+  }
+  .modal-wid {
+    width: 45%;
+  }
+  #modal_letter span {
+    float: left;
+    margin-top: 0;
+  }
+  .rows {
+    display: inline-block;
+    width: 100%;
+  }
+  .colmd4 {
+    width: 33.33%;
+    float: left;
+  }
+  .text-center {
+    text-align: center;
+  }
+  .colmd12 {
+    width: 100%;
+    float: left;
+    margin: 40px 0;
+  }
+  .subject-info-box-1,
+  .subject-info-box-2 {
+    float: left;
+    width: 0% !important;
+  }
+  .subject-info-box-1 select,
+  .subject-info-box-2 select {
+    height: 200px;
+    padding: 10px;
+    min-width: 188px;
+  }
+  .subject-info-box-1 select option,
+  .subject-info-box-2 select option {
+    padding: 4px 10px 4px 10px;
+  }
+  .select2-container {
+    width: 100% !important;
+  } 
+  .colmd4 input[type="button"] {
+    margin-bottom: 5px;
+  }
+  .width {
+    min-width: 180px;
+  }
+  .pad-btm {
+    padding-bottom: 22px !important;
+  }
+  #modal_letter {
+    position: fixed;
+    background-color: rgba(0,0,0,0.6);
+    width: 100%;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 100%;
+    bottom: 0;
+    display: none;
+  }
+  #modal_letter .close {
+    background-color: #fff;
+    border: none;
+    color: #333;
+    position: absolute;
+    right: 0;
+    background-image: none;
+    font-size: 15px;
+    box-shadow: none;
+    top: 6px;
+  }
+  #modal_letter span {
+    float: left;
+    margin-top: 28px;
+  }
+  #modal_letter span i {
+    padding-right:10px;
+    font-size:24px;
+  }  
+  #modal_letter h4 {
+    text-align: left;
+    color: #333;
+    font-weight: bold;
+    font-size: 20px;
+    border-bottom: 1px solid #ccc;
+    margin: 0;
+    padding-bottom: 11px;
+    margin-bottom: 35px;
+  }
+  #modal_letter label {
+    text-align: left;
+    display: block;
+    padding: 0;
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  #modal_letter textarea {
+    width:96%;
+  }
+  /* Important part */
+  #modal_letter .modal-dialog {
+    overflow-y: initial !important
+  }
+  #modal_letter .modal-body {
+    height: 250px;
+    overflow-y: auto;
+  }
+</style>
+
+<script type="text/javascript">
+  //for modal pop-up
+  $('#modal_letter').hide();
+  $("#show_more").click(function(){
+    $('#modal_letter').show();
+  });
+    $("#cancel-new").click(function(){
+      $("#modal_letter").hide();
+  });
+</script>

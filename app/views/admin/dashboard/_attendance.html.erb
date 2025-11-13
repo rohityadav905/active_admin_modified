@@ -1,0 +1,12 @@
+<%
+@present = Attendance.where('attendance_date = ? and present = ?', Date.today, "Present").count
+@absent = Attendance.where('attendance_date = ? and present = ?', Date.today, "Absent").count
+@late = Attendance.where('attendance_date = ? and present = ?', Date.today, "Late").count
+@student = Student.where('status = ?', "enrolled").count
+%>
+
+<h1>Present: <%= @present %></h1>
+<h1>Absent: <%= @absent %></h1>
+<h1>Late: <%= @late %></h1>
+
+<h5><%= link_to("View all", admin_attendances_path) %></h5>

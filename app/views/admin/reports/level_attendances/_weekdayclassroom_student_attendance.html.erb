@@ -1,0 +1,89 @@
+<!-- Initialized local variable -->
+  <% initialized_local_variables %>
+<!-- Get event array related to holiday -->
+  <% @event_holidays = get_event_holidays %>
+  <% unless  (m.to_i.zero? && (y.to_i.zero? || y.present? )) %>
+  <thead>
+    <tr>
+      <th>Classrooms</th>
+      <% User.total_dates(m, y).each do |dates| %>
+        <th><%= dates.first[0]%><br><%=dates.first[1].first %></th>
+      <% end %>
+      <th>Attendance %</th>
+      <th>Punctuality %</th>
+    </tr>
+  </thead>
+    <tbody class="table-border-col">
+      <tr>
+        <% levels.flatten.each do |level| %>
+          <tr>
+            <th> <%="#{level.display_name}"%> </th>
+            <% 1.upto(Time.days_in_month(m, y)) do |day| %>
+              <% attendance = get_classroom_attendance(level, day, m , y) %>
+                <%if attendance.try(:present).try(:downcase).eql?('present') || attendance.try(:present).try(:downcase).eql?('late')%>
+                  <% @present_day = @present_day + 1 %>
+                <%end%>
+              <% today = DateTime.new(y,m,day) %>
+<!-- Find public holidays -->
+              <% @public_holiday_counts = check_public_holiday(level,today,y,m,day,@holiday_condition,@holiday_count) %>
+              <% @holiday_condition = @public_holiday_counts[0] %>
+              <% @holiday_count = @public_holiday_counts[1] %>
+<!-- Calculate event holidays -->
+              <% @event_holiday_counts = check_event_holiday(level,today,@holiday_condition,@holiday_count) %>
+              <% @holiday_condition = @event_holiday_counts[0] %>
+              <% @holiday_count = @event_holiday_counts[1] %>
+              <% if !(level.days).include?(Date::DAYNAMES[today.wday]) %>
+                <% date = Date.civil(y,m,day) %>
+                <% if Holidays.on(date, :gb).present? %>
+                  <td class="weekendday">H</td>  
+                <% else %>
+                  <% if @holiday_condition %>
+                    <td class="weekendday">H</td>    
+                  <% else %>
+                    <td class="weekendday"></td>
+                  <% end %>
+                <% end %>  
+              <%elsif @holiday_condition %>
+                <% @on_day = @on_day + 1 %>
+                <td class="holiday">H</td>    
+              <% elsif attendance.try(:present).try(:downcase).eql?('late') %>
+                <% @on_day = @on_day + 1 %>
+                <% @late_day = @late_day + 1 %>
+                <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=level.id%>">
+                <div class="tooltip_templates">
+                  <span id="tooltip_content_<%=day%>_<%=level.id%>">
+                    <%= attendance.try(:reason) %>
+                  </span>
+                </div>
+              <% elsif attendance.try(:present).try(:downcase).eql?('absent') %>
+                <% @on_day = @on_day + 1 %>
+                <% @absent_day = @absent_day + 1 %>
+                <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=level.id%>">
+                <div class="tooltip_templates">
+                  <span id="tooltip_content_<%=day%>_<%=level.id%>">
+                    <%= attendance.try(:absent_reason) %>
+                  </span>
+                </div>
+              <% else %>
+                <% @on_day = @on_day + 1 %>
+                <td class="r-<%=attendance.try(:present).try(:downcase)%>">
+              <% end %> 
+                <%= attendance.try(:present).try(:first)%>
+              </td>
+            <%@holiday_condition = false %>
+            <% end %>
+<!-- Get monthly attendance percentage -->
+            <td>
+              <%= get_monthly_weekday_attendance(@present_day,@holiday_count,@on_day) %>
+            </td>
+<!-- Get monthly punctuality percentage -->
+            <td>
+              <%= get_monthly_weekday_punctuality_attendance(@holiday_count,@late_day,@absent_day,@on_day) %>
+            </td>
+          </tr>
+          <% reinialized_local_variables %>
+        <% end if params[:student_id].present? %>
+      </tr>
+    </tbody>
+<%end%>
+

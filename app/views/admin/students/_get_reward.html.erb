@@ -1,0 +1,69 @@
+<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+<% if current_user.admin? || (current_user.role.eql?("Teacher") && (@student.levels & current_user.levels).present?) %>
+ 
+  <button type="button" class="btn-reward" data-toggle="modal" data-target="#myModal" id="get-reward">Reward</button>
+
+  <!-- Modal -->
+  <div id="myModal" class="modal fade" role="dialog" >
+    <div class="modal-dialog">
+      <!-- Modal content-->
+      <div class="modal-content">
+        <div class="modal-header">
+         <button type="button" class= "close" id ="get-cancel"><i class="fa fa-times" aria-hidden="true"></i></button>
+          <h4 class="modal-title">Reward</h4>
+        </div>
+        <div class="modal-body">
+         <%= form_for(:rewards, url: '/admin/rewards') do |f| %>       
+            <label>Comment</label></br>
+            <%= hidden_field_tag :student_id, params[:id] %>
+            <%= f.text_area :compliment, :size =>"25x5", class: "form-control", required: true%>
+
+            <div class="model-radio">
+              <label class="level-radio">Select ClassRoom</label>
+              <%@student.levels.each_with_index do |level,index| %>
+                <input type="radio" name="rewards[level_id]" value=<%=level.id%> checked> <%=level.name%>
+              <%end%>
+            </div><br>
+            <%#= f.select(:level_id, Student.find_by_id(params[:id]).levels.collect {|l| [l.name,l.id]}, {:include_blank => "Select"}, {:class => "some_class"} )%>
+
+            <%=f.check_box :vote, style: "display:none;", id: "user_remember_me"%>
+            <div class= "clear-fix" ></div>
+            <span class="likeunlike" cusVal="true">
+              <i class="fa fa-thumbs-o-up fa-3x like" aria-hidden="true"></i>
+            </span>
+            <span class="likeunlike" cusVal="false">
+              <i class="fa fa-thumbs-o-down fa-3x like" aria-hidden="true"></i></span>
+            </span>  
+            <left>
+              <%= f.submit "Comment", name: 'submit', class: "btn btn-default",  data_dismiss: "modal" %>
+            </left>
+          <%end%>
+        </div>
+      </div>
+    </div>
+  </div>
+<%end%>
+<script type="text/javascript">
+  $("#get-reward").click(function(){
+    $("#myModal").show();
+  });
+
+  $("#get-cancel").click(function(){
+    $("#myModal").hide();
+  });
+
+  $(".likeunlike").click(function(e) {
+    setVal = $(this).attr("cusVal");
+    if (setVal=="true") {
+      $('.fa-thumbs-o-up').css("color","green")
+      $('.fa-thumbs-o-down').css("color","#646A6E")
+      document.getElementById("user_remember_me").checked = true
+    } else if (setVal=="false") {
+      $('.fa-thumbs-o-down').css("color","red")
+      $('.fa-thumbs-o-up').css("color","#646A6E")
+      document.getElementById("user_remember_me").checked = false
+    }
+  })
+
+</script>

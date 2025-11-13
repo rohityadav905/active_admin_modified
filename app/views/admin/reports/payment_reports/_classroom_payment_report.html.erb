@@ -1,0 +1,72 @@
+<form action="/student_payment_report" data-remote="true">
+  <table class="payment-filter">
+    <tr>      
+      <td class="td-width">
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label>Classrooms</label>
+            <%= select_tag 'level_id', options_for_select(Level.all.map{|l| [l.name, l.id]}), prompt: "Select", class: "classroom-report"%>
+          </div> 
+        </div>
+      </td> 
+      <td class="td-width">
+        <div class="payment-report_inner_box students-lst">
+          <div class="form-group">
+            <label>Students</label>
+            <select name="student_id" id="student_list">
+              <%= render "payment_reports/student_list"%>
+            </select>
+          </div>
+        </div>
+      </td>        
+      <td>
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+          <button class="go-btn">Go</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</form>
+
+<div class="pdf_link">
+  <%= render "payment_reports/classroom_payment_report_pdf"%>
+</div>
+
+<table>
+  <thead>
+  <tr class="tr-fill">
+    <th class="th-fill">Students</th>
+    <%
+      date_from = APP_CONFIG["yearstartday"].new_start_year.to_date
+      date_to = APP_CONFIG["yearendday"].new_end_year.to_date
+      date_range = date_from..date_to
+      months = date_range.map {|d| Date.new(d.year, d.month, 1) }.uniq
+    %>
+    <% months.each do |month|%>
+      <th class="th-fill"><%=month.strftime("%b")%>-<%=month.year%></th>
+    <%end%>
+    <th class="th-fill">Total</th>
+    <th class="th-fill">Discount</th>
+    <th class="th-fill">Remaining</th>
+  </thead>
+ 
+  <tbody class="table-hover student_payment_list">
+    <%= render "payment_reports/student_payment_list"%>
+  </tbody>
+</table>
+
+
+
+<script>
+  $(document).on("change", ".classroom-report", function(){
+    $("#select2-chosen-4").text("All Students");
+    $.ajax({
+      method: "GET",
+      url: "/level_students_payment_report",
+      data: {level_id: this.value}
+    })   
+  })
+  
+</script>

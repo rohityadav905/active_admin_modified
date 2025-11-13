@@ -1,0 +1,113 @@
+<% if y.present? %>
+<!-- Initialized monthly variable -->
+  <% initialized_local_variables %>
+  <% start_end_date = [] %>
+<!-- Get event array related to holiday -->
+  <% @event_holidays = get_event_holidays %>
+<!-- Initialized yearly variable -->
+  <% initialized_yearly_variables %>
+<!-- Show days on a view -->
+  <thead>
+    <tr>
+      <th></th>
+      <% (1..5).each do |i| %>
+        <th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th>
+      <% end %>
+      <th>S</th><th>M</th><th>A%</th><th>P%</th>
+    </tr>
+  </thead>
+  <tbody class="table-border-col">
+<!-- Find start and end date according config -->
+    <% string_year = find_string_start_date(y) %>
+    <% start_date = Date.parse(string_year).strftime("%d-%m-%Y").to_date %>
+    <% string_year = find_string_end_date(y) %>
+    <% end_date = Date.parse(string_year).strftime("%d-%m-%Y").to_date %>
+    <% months = (start_date..end_date).map{ |m| m.strftime('%Y%m') }.uniq.map{ |m| Date::ABBR_MONTHNAMES[ Date.strptime(m, '%Y%m').mon ] } %>
+    <% months.each do |month| %>
+      <tr>
+        <th><%= month %>-<%= start_date.year %></th>
+        <% m = Date::ABBR_MONTHNAMES.index(month) %>
+<!-- Find start day of month -->
+        <% start_day = Date.new(start_date.year, m, 1).wday %>
+        <% (1..start_day).each do |i| %>
+          <td class="weekday"></td>
+        <% end %>
+        <% 1.upto(Time.days_in_month(m, start_date.year)) do |day| %>
+          <% attendance = get_classroom_attendance(level, day, m , start_date.year)%>
+          <% today = DateTime.new(start_date.year,m,day) %>
+<!-- Find public holidays -->
+          <% find_public_holidays(start_date,m,day,level,today) %>
+<!-- Find event holidays -->
+          <% find_event_holidays(level,today) %>
+          <% if attendance.try(:present).try(:downcase).eql?('present') %>
+<!-- Count monthly and yearly present day -->
+            <% @present_day = @present_day + 1 %>
+            <% @yearly_total_present_day = @yearly_total_present_day + 1 %>
+          <%end%>
+          <% @days = @days + 1 %>
+          <% @yearly_total_days = @yearly_total_days + 1 %>
+          <% today = DateTime.new(start_date.year,m,day) %>
+          <% if !(level.days).include?(Date::DAYNAMES[today.wday]) %>
+<!-- Count monthly and yearly weekend -->
+            <% @weekend << today.day %>
+            <% @yearly_total_weekend << today.day %>
+            <% if Holidays.on(Date.civil(y,m,day), :gb).present? %>
+              <td class="weekday">H</td>  
+            <% else %>
+              <% if @holiday_condition %>
+                <td class="weekday">H</td>    
+              <% else %>
+                <td class="weekday"><%= day %></td>
+              <% end %>
+            <% end %>  
+          <%elsif @holiday_condition %>
+<!-- Count yearly hoilday's -->
+            <% @yearly_total_holidays = @yearly_total_holidays + 1 %>
+            <td class="holiday"><%= day %></td>    
+          <% elsif attendance.try(:present).try(:downcase).eql?('late') %>
+<!-- Count monthly and yearly late -->
+            <% variable_increment(@late_day,@yearly_late_day,@present_day,@yearly_total_present_day) %>
+            <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=level.id%>"><%= day %>
+            <div class="tooltip_templates">
+              <span id="tooltip_content_<%=day%>_<%=level.id%>">
+                <%= attendance.try(:reason) %>
+              </span>
+            </div>
+          <% elsif attendance.try(:present).try(:downcase).eql?('absent') %>
+<!-- Count monthly and yearly absent -->
+            <% @absent_day = @absent_day + 1 %>
+            <% @yearly_absent_day = @yearly_absent_day + 1 %>
+            <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=level.id%>"><%= day %>
+            <div class="tooltip_templates">
+              <span id="tooltip_content_<%=day%>_<%=level.id%>">
+                <%= attendance.try(:absent_reason) %>
+              </span>
+            </div>
+          <% else %>
+            <td class="r-<%=attendance.try(:present).try(:downcase)%>"><%= day %>
+          <% end %> 
+          </td>
+          <% @holiday_condition = false %>
+        <% end %>
+<!-- Find start day of month -->
+        <% start_month_day = Date.new(start_date.year, m, 1).wday %>
+<!-- Find day's difference -->
+        <% days_difference = 31-(Time.days_in_month(m, start_date.year)) %>
+        <% hash = calculate_day_difference(start_month_day,days_difference) %>
+        <% hash[start_month_day].each do |i| %>
+          <td class="weekday"></td>
+        <% end %>
+<!-- Calculate Monthly attendance and punctuality percentage -->
+        <td><%= get_monthly_in_weekday_percentage(@days,@weekend,@present_day,@holiday_count) %></td>
+        <td><%= get_monthly_in_weekday_punctuality_percentage(@holiday_count,@late_day,@absent_day,@days,@weekend) %></td>
+<!-- Calculate yearly Attendance -->
+        <% yearly_percentage = get_yearly_weekdaysclassroom_percentage(@yearly_total_days,@yearly_total_weekend,@yearly_total_present_day,@yearly_total_holidays) %>
+        <% yearly_punctuality_percentage = get_yearly_weekdaysclassroom_punctuality_percentage(@yearly_total_days,@yearly_total_weekend,@yearly_total_holidays,@yearly_late_day,@yearly_absent_day)%>
+      </tr>
+<!-- Reinitialized local variables -->
+      <% reinitialized_yearly_variables %>
+    <% end if params[:classromm_id].present? %>
+  </tbody>
+<% end %>
+<tr><td class="weekdays_year_average" style="display: none"> <%= number_with_precision(yearly_percentage, :precision => 2) %></td></tr>
+<tr><td class="weekdays_punctuality_average" style="display: none"> <%= number_with_precision(yearly_punctuality_percentage, :precision => 2) %></td></tr>

@@ -1,0 +1,94 @@
+<form action="/audit_logs">
+  <table class="audit_log">
+    <tr>
+      <td class="td-width">
+        <div class="audit-log_inner_box">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input name="startdate" id="startdate" class="date-input" />
+          </div>
+        </div>
+      </td>
+      <td class="td-width">
+        <div class="audit_log_inner_box">
+          <div class="form-group">
+            <label >End Date</label>
+          <input name="enddate" id="enddate" class="date-input" />
+          </div>
+        </div>
+      </td>
+      <td class="td-width">
+        <div class="audit_log_inner_box">
+          <div class="form-group">
+            <label> Action </label>
+            <%= select_tag 'filter', options_for_select(Audited.audit_class.all.collect(&:action).uniq, params[:filter]),prompt: "Select"%>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="audit_log_inner_box">
+          <div class="form-group">
+          <button >Go</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</form>
+<%= will_paginate @audit_logs %>
+<br><br>
+<table>
+  <thead>
+  <tr class="tr-fill">
+    <th class="th-fill" style="width: 100px;">Date</th>
+    <th class="th-fill">Action</th>
+    <th class="th-fill">Model</th>
+    <th class="th-fill">ID</th>
+    <th class="th-fill">Changes</th>
+    <th class="th-fill">User</th>
+    </tr>
+  </thead>
+ 
+  <tbody class="table-hover">
+    <% if @audit_logs.present? %>
+      <% @audit_logs.each do |audit| %>
+        <tr class="tr-fill">
+          <td class="td-fill"><%= audit.created_at.to_formatted_s(:long)%></td>
+          <td class="td-fill"><%= audit.action %></td>
+          <td class="td-fill"><%= audit.auditable_type %></td>   
+          <td class="td-fill"><%= audit.auditable_id %></td> 
+          <td class="td-fill">
+            <%=audit.audited_changes.map{|key,value| { 
+                          key=>(key.eql?("outstanding_fee")|| key.eql?("fee"))?
+                                [value].flatten.map {|fee| number_to_currency(fee, unit: '£') } : value}
+                                }.inject(:update)%>                                     
+          </td>       
+          <%begin%>
+          <td class="td-fill"><%= audit.user.username%></td>
+          <%rescue%>
+          <%end%>
+        </tr>
+      <% end %>
+    <%end%>
+  </tbody>
+</table>
+<%= will_paginate @audit_logs %>
+
+<script>  
+  $(document).ready(function() {
+    $("#startdate").datepicker({ dateFormat: 'dd-mm-yy' });
+    $("#enddate").datepicker({ dateFormat: 'dd-mm-yy' });
+  });
+
+  <%if params[:startdate].present?%>
+    $("#startdate").val("<%=params[:startdate]%>")
+  <%end%>
+  <%if params[:enddate].present?%>
+    $("#enddate").val("<%=params[:enddate]%>")
+  <%end%>
+</script>
+<style type="text/css">
+  .audit_log .date-input {
+    width: 170px;
+}
+</style>

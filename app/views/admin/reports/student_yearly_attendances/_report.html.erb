@@ -1,0 +1,82 @@
+<%@student_list = if current_user.role.eql?("Supervisor")
+    current_user.type_students
+  else
+    Student.all
+  end
+  @level_students = []
+%>
+<div class="report_section">
+  <div class="report_inner_box">
+    <div class="form-group">
+      <select id="select_classroom">
+        <option value="all">Select Class</option>
+        <%Level.all.each do |level|%>
+          <option value="<%=level.id%>"><%=level.name%></option>
+        <%end%>  
+      </select>
+    </div>
+  </div>
+  <div class="report_inner_box">
+    <div class="form-group">
+      <select id="select_student">      
+        <%= render 'admin/reports/student_yearly_attendances/level_students', level_students: @student_list%>
+      </select>
+    </div>   
+  </div>
+  <div class="report_inner_box">
+    <div class="form-group">
+    <%= select('date','year', options_for_select(Date.today.year - 2 .. 1.years.from_now.year, 0), { include_blank: false, prompt: 'Select year' }) %>
+    </div> 
+  </div>
+  <div class="report_inner_box"></div>
+</div>
+<table class="show_yearly_attendance">
+  <tr>
+    <th><b><span class="student_name"></span> Yearly Attendance </b></th>
+  </tr>
+  <tr>
+    <th><b>Classroom: </b><span class="classroom_name"></span></th>
+  </tr>
+  <tr>
+    <th><b>Overall attendance:</b><span class="yearly_attendance"></span>%</th>
+  </tr>
+  <tr>
+    <th><b>Overall punctuality attendance:</b><span class="yearly_punctuality_attendance"></span>%</th>
+  </tr>
+</table>
+<ul class="ul_color_code">
+  <li class="holiday_color_code">
+    <span></span>Holiday
+  </li>
+  <li class="present_color_code">
+    <span></span>Present
+  </li>
+  <li class="late_color_code">
+    <span></span>Late
+  </li>
+  <li class="absent_color_code">
+    <span></span>Absent
+  </li>
+</ul>
+<table id="all_student_reports">
+  <%= render 'admin/reports/student_yearly_attendances/all_student', students: Student.all, m: '', y: '', level: ''%>
+</table>
+<script type="text/javascript">
+  var classromm_id;
+  var student_id;
+  var year;
+  $(document).on("change", "#select_classroom, #select_student, #date_year", function(){
+    classromm_id = $("#select_classroom").val();
+    student_id   = $("#select_student").val();
+    year         = $("#date_year").val();
+
+    $.ajax({
+     url: '/get_student_yearly_reports',
+     type: 'GET',
+     data: {classromm_id: classromm_id, student_id, year: year}
+    }); 
+  })  
+</script>
+
+
+

@@ -1,0 +1,4 @@
+
+<% @payment = Payment.group(:payment_for).sum(:amount) %>
+<%= column_chart @payment %>
+

@@ -1,0 +1,67 @@
+<% 1.upto(Time.days_in_month(m, start_date.year)) do |day| %>
+  <% attendance = get_attendance(students.first, day, m , start_date.year) %>
+  <% today = DateTime.new(start_date.year,m,day) %>
+<!-- Find public holidays -->
+  <% find_public_holidays(start_date,m,day,level,today) %>
+<!-- Find event holidays -->
+  <% find_event_holidays(level,today) %>
+<!-- Find Present Day -->
+  <% if attendance.try(:present).try(:downcase).eql?('present') %>
+    <% @present_day = @present_day + 1 %>
+    <% @yearly_total_present_day = @yearly_total_present_day + 1 %>
+  <% end %>                 
+<!-- Find Weekend Day -->
+  <% @days = @days + 1 %>
+  <% @yearly_total_days = @yearly_total_days + 1 %>
+  <% if month == "Dec" %>
+    <% after_dec = 1 %>
+  <% end %>
+  <% if after_dec == 1 %>
+    <% if month == "Dec" %>
+      <% today = DateTime.new(start_date.year,m,day) %>
+    <% else %>
+      <% today = DateTime.new(end_date.year,m,day) %>
+    <% end %>
+  <% else %>
+    <% today = DateTime.new(start_date.year,m,day) %>
+  <% end %>
+  <% if !(level.days).include?(Date::DAYNAMES[today.wday]) %>
+    <% @weekend << today.day %>
+    <% @yearly_total_weekend << today.day %>
+    <% date = Date.civil(today.year,m,day) %>
+    <% if Holidays.on(date, :gb).present? %>
+      <td class="weekendday">H</td>  
+    <% else %>
+      <% if @holiday_condition %>
+        <td class="weekendday">H</td>    
+      <% else %>
+        <td class="weekendday"><%= day %></td>
+      <% end %>
+    <% end %>  
+  <%elsif @holiday_condition %>
+    <% @yearly_total_holidays = @yearly_total_holidays + 1 %>
+    <td class="holiday"><%= day %></td>    
+  <% elsif attendance.try(:present).try(:downcase).eql?('late') %>
+<!-- Increment local variables -->
+    <% variable_increment(@late_day,@yearly_late_day,@present_day,@yearly_total_present_day) %>
+    <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=students.first.id%>"><%= day %>
+    <div class="tooltip_templates">
+      <span id="tooltip_content_<%=day%>_<%=students.first.id%>">
+        <%= attendance.try(:reason) %>
+      </span>
+    </div>
+  <% elsif attendance.try(:present).try(:downcase).eql?('absent') %>
+    <% @absent_day = @absent_day + 1 %>
+    <% @yearly_absent_day = @yearly_absent_day + 1 %>
+    <td class="tooltip r-<%=attendance.try(:present).try(:downcase)%>" data-tooltip-content = "#tooltip_content_<%=day%>_<%=students.first.id%>"><%= day %>
+    <div class="tooltip_templates">
+      <span id="tooltip_content_<%=day%>_<%=students.first.id%>">
+        <%= attendance.try(:absent_reason) %>
+      </span>
+    </div>
+  <% else %>
+    <td class="r-<%=attendance.try(:present).try(:downcase)%>"><%= day %>
+  <% end %> 
+  </td>
+  <% @holiday_condition = false %>
+<% end %>

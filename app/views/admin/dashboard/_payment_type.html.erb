@@ -1,0 +1,4 @@
+
+<% @payment = Payment.group(:payment_type).sum(:amount) %>
+<%= pie_chart @payment %>
+

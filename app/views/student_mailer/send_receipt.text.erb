@@ -1,0 +1,33 @@
+
+<% if @student.gender == "male" %>
+Brother,
+	<% else %>
+Sister, 
+	<% end -%> 
+
+<%= @student.first_name %>,
+
+This email is a confirmation of your payment.
+
+==
+Payment Ref: <%= @payment.id %>
+Amount: <%= number_to_currency(@payment.amount, unit: "£") %> 
+Payment for: <%= @payment.payment_for %> 
+	<% if @payment.payment_for == 'fees' %>
+Payment from: <%= @payment.payment_from %>
+Payment until: <%= @payment.payment_until %>
+Payment Term: <%= @payment.payment_term %>
+	<% end %>
+Payment type: <%= @payment.payment_type %>
+Paid on: <%= @payment.created_at.to_date %> 
+<% if @payment.cheque.present? %>
+Cheque No: <%= @payment.cheque %>
+<% end %> 
+Receipt No: <%= @payment.receipt %>
+==
+
+
+
+
+
+

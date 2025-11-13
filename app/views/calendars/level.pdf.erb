@@ -1,0 +1,5 @@
+<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<table style="border:1px solid black" id="all_student_reports">
+  <%= render 'admin/levels/students_register_pdf', level: @level, m: params[:m].to_i, y: params[:y].to_i%>
+</table>
+

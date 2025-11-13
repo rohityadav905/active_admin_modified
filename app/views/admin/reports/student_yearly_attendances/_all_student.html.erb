@@ -1,0 +1,8 @@
+<% if @level.try(:classroom_type) == 'weekdays' %>
+  <%= render 'admin/reports/student_yearly_attendances/weekdayclassroom_student_attendance', students: students, y: y %>
+<% else %>
+  <%= render 'admin/reports/student_yearly_attendances/weekendclassroom_student_attendance', students: students, y: y%>
+<% end %>
+<script type="text/javascript">  
+  tooltips();
+</script>

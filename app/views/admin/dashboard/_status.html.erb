@@ -1,0 +1,5 @@
+
+<% @students = Student.all
+	 @student = @students.group(:status).count %>
+<%= column_chart @student %>
+

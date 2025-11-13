@@ -1,0 +1,5 @@
+
+<% @students = Student.where(:status => 'enrolled')
+	@student = @students.group(:ethnicity_group).count %>
+<%= pie_chart @student %>
+

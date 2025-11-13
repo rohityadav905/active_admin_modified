@@ -1,0 +1,110 @@
+<div class="payment-rep">
+  <div class="rec-payment">
+    <h2><strong>&pound; <%=@rec_payments.collect(&:amount).sum.to_f%></strong></h2>
+    <h4>Total Recieved Fees</h4>
+  </div>
+  <div class="exp-payment">
+    <h2><strong>&pound; <%=Type.all.map{|t| t.fee.to_i*t.students_count.to_i}.sum%></strong></h2>
+    <h4>Total Expected Fees</h4>
+  </div> 
+  <div class="dis-payment">
+    <h2><strong>&pound; <%=Type.all.map{|t| t.students.discount_students}.flatten.map{|st| (st.type.fee.to_f/APP_CONFIG["discount"])}.sum%></strong></h2>
+    <h4>Total Discount Fees</h4>
+  </div> 
+</div>
+<hr>
+
+<form action="/admin/student_payment_reports">
+  <table class="payment-filter">
+    <tr>
+      <td class="td-width">
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input name="startdate" id="startdate" class="date-input" />
+          </div>
+        </div>
+      </td>
+      <td class="td-width">
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label >End Date</label>
+          <input name="enddate" id="enddate" class="date-input" />
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label>Payment For</label>
+            <%= select_tag 'payment_for', options_for_select(Payment.all.collect(&:payment_for).uniq, params[:payment_for]), prompt: "Select"%>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+            <label>Payment Type</label>
+            <%= select_tag 'payment_type', options_for_select(Payment.all.collect(&:payment_type).uniq, params[:payment_type]), prompt: "Select"%>
+          </div> 
+        </div>
+      </td>      
+      <td>
+        <div class="payment-report_inner_box">
+          <div class="form-group">
+          <button class="go-btn">Go</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</form>
+
+<div class="pdf_link">
+  <%= render "payment_reports/student_payment_report_pdf"%>
+</div>
+
+<%= paginate @payments %>
+<table>
+  <thead>
+  <tr class="tr-fill">
+    <th class="th-fill">Student Name</th>    
+    <th class="th-fill">Payemnt Type</th>
+    <th class="th-fill">Payment For</th>
+    <th class="th-fill">Paid On</th>
+    <th class="th-fill">Amount</th>    
+    </tr>
+  </thead>
+ 
+  <tbody class="table-hover">      
+    <% @payments.each do |payment| %>
+      <tr class="tr-fill">      
+        <td class="td-fill"><%= payment.student.try(:full_name)%></td>
+        <td class="td-fill"><%= payment.payment_type %></td>
+        <td class="td-fill"><%= payment.payment_for %></td>        
+        <td class="td-fill"><%= payment.paid_on%></td>
+        <td class="td-fill"><%= payment.amount %></td>                
+      </tr>
+    <% end %>
+    <tr>      
+      <td colspan="4"></td>
+      <td>Total: &pound; <%=@payments.collect(&:amount).sum.to_f%></td>
+    </tr>
+  </tbody>
+</table>
+<hr>
+<%= paginate @payments %>
+
+<script>  
+  $(document).ready(function() {
+    $("#startdate").datepicker({ dateFormat: 'dd-mm-yy' });
+    $("#enddate").datepicker({ dateFormat: 'dd-mm-yy' });
+  });
+
+  <%if params[:startdate].present?%>
+    $("#startdate").val("<%=params[:startdate]%>")
+  <%end%>
+  <%if params[:enddate].present?%>
+    $("#enddate").val("<%=params[:enddate]%>")
+  <%end%>
+</script>

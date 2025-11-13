@@ -1,0 +1,4 @@
+<option value="all">Select Student</option>
+<%@level_students.flatten.each do |student|%>
+  <option value="<%=student.id%>" <%='selected' if params[:student_id].to_i.eql?(student.id)%>> <%=[student.first_name, student.last_name].join(" ")%></option>
+<%end%>

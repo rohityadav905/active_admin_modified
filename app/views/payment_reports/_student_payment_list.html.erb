@@ -1,0 +1,29 @@
+<%@total_amount = 0%>
+<%[@students].flatten.each do |student|%>
+  <tr class="tr-fill">
+    <td class="td-fill"><%=student.full_name%></td>
+    
+
+    <%
+    	date_from = APP_CONFIG["yearstartday"].start_year.to_date
+    	date_to = APP_CONFIG["yearendday"].end_year.to_date
+    	date_range = date_from..date_to
+    	months = date_range.map {|d| Date.new(d.year, d.month, 1) }.uniq      
+    %>
+
+    <% payments = student.payments.payment_for_fee %>
+    <% months.each do |month| %>
+      <td class="td-fill"><%=amount = payments.where("month(paid_on) = ? && year(paid_on) = ?", month.month, month.year).collect(&:amount).sum.to_i%></td>
+      <%@total_amount = @total_amount + amount %>
+    <%end%>
+    <td class="td-fill"><%=payments.collect(&:amount).sum.to_i%></td>
+    <td class="td-fill"><%= (student.type.fee.to_f/APP_CONFIG["discount"]) rescue 0 if student.discount%></td>
+    <td class="td-fill"><%=student.outstanding_fee%></td>
+
+  </tr>
+<%end%>
+<tr>
+  <td class="td-fill td-col" colspan="13">Total</td>
+  <td class="td-fill td-col">&pound; <%=@total_amount%></td>
+  <td class="td-fill">&pound; <%=[@students].flatten.map{|student| (student.type.fee.to_f/APP_CONFIG["discount"]) rescue 0 if student.discount}.compact.sum%></td>
+  <td class="td-fill">&pound; <%=[@students].flatten.collect(&:outstanding_fee).compact.sum%></td></tr>

@@ -1,0 +1,13 @@
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  compliment: MyString
+  student_id: 1
+  tracher_id: 1
+  vote: false
+
+two:
+  compliment: MyString
+  student_id: 1
+  tracher_id: 1
+  vote: false

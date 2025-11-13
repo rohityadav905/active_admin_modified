@@ -1,0 +1,44 @@
+== README
+
+Make sure you've the listed below Ruby and Rails version installed on the machine.
+
+Setting it up:
+
+* Ruby version 2.2.0
+
+* Rails version 4.2.6
+
+* Run 'bundle install' to install all the gems
+
+== Deploying
+
+To deploy a new maktab follow the setps below.
+
+* Clone the master git repo
+
+* Create the following files.
+
+ 1. /config/secrets.yml
+ 2. /config/private.yml
+ 3. /config/config.yml
+ 4. /config/sendgrid.yml
+ 5. /pids/unicorn.rb - create dir if it doesnt exist
+ 6. rename database-mysql.yml to /config/database.yml
+
+* Generate the secret keys by running 'rake secret'
+
+* Copy and paste the key into the private.yml file 
+
+* Rake another key for devise and paste that in the devise config
+
+* Create the database and database user and change the database.yml file
+
+* Once done run 'rake db:schema:load RAILS_ENV=production'
+
+* now run 'rake db:seed RAILS_ENV=production'
+
+* Set up nginx sites-availables and sites-enabled
+
+* Restart nginx 
+
+* If everything is working update the cron jobs by running 'whenever --update-crontab'
